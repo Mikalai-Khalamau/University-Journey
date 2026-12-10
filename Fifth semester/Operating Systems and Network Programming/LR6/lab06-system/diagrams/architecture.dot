@@ -1,0 +1,27 @@
+// Graphviz source. Render: dot -Tsvg architecture.dot -o rendered/architecture_graphviz.svg
+digraph arch {
+  rankdir=LR; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef3ff"];
+  edge [fontname="Arial", fontsize=10];
+  label="Лаб. 6, вариант 27 - архитектура (неявное связывание s113math.dll)"; labelloc=t;
+
+  subgraph cluster_build { label="Этап компоновки (link time)"; style=dashed;
+    hdr  [label="s113math.h\n(dllimport)", fillcolor="#fff7e0"];
+    impl [label="s113math.lib /\nlibs113math.dll.a\n(импортная библиотека)", fillcolor="#fff7e0"];
+  }
+  subgraph cluster_files { label="Каталог bin\\"; style=solid;
+    dll  [label="s113math.dll\nS113_Add / Sub / Mul\nS113_Mean / Max\nS113_GetVersion / ErrorText", fillcolor="#e3f6e3"];
+    cli  [label="s113_client.exe\nrежимы: info, calc, array,\nverify, bench, all", fillcolor="#e3f6e3"];
+    lau  [label="s113_launcher.exe\nпроверка DLL (SearchPathW)\nразбор кодов загрузчика", fillcolor="#e3f6e3"];
+    tst  [label="test_s113math.exe\nмодульные тесты", fillcolor="#e3f6e3"];
+  }
+  loader [label="Загрузчик Windows\n(ntdll LdrLoadDll)", shape=component, fillcolor="#ffe3e3"];
+  out  [label="data\\results\\Student_113\\Run_<ID>\\\nresults_raw.csv, summary.csv,\ndistribution.csv, loadtime.csv,\nmeta.json, results.json, lab06.log", shape=folder, fillcolor="#f3e8ff"];
+  py   [label="scripts\\plot_results.py\nscripts\\verify_with_python.py", fillcolor="#f3e8ff"];
+  gfx  [label="graphics\\<Run>\\fig1..fig6.png/svg\ngraphics\\index.html", shape=folder, fillcolor="#f3e8ff"];
+
+  hdr -> cli [label="#include"]; hdr -> dll [label="экспорт"]; dll -> impl [label="генерирует\nпри сборке"];
+  impl -> cli [label="линковка"]; impl -> tst [label="линковка"];
+  lau -> cli [label="CreateProcessW"]; cli -> loader [label="старт процесса", dir=back];
+  loader -> dll [label="LoadLibrary\nперед main()"];
+  cli -> out [label="WriteFile"]; out -> py; py -> gfx;
+}

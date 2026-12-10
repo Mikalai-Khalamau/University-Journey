@@ -1,0 +1,56 @@
+{% extends "insurance/base.html" %}
+{% load static %}
+
+{% block title %}Каталог услуг — Страховая фирма{% endblock %}
+
+{% block content %}
+<h1>Каталог страховых услуг</h1>
+
+<section id="services-catalog">
+  <form class="catalog-controls" id="services-page-size-form">
+    <label for="services-per-page">Элементов на странице</label>
+    <select name="per_page" id="services-per-page">
+      <option value="3" selected>3</option>
+      <option value="6">6</option>
+      <option value="9">9</option>
+      <option value="all">Все</option>
+    </select>
+    <button type="submit" class="btn">Показать</button>
+  </form>
+
+  {% if services %}
+    <div class="catalog-grid">
+      {% for service in services %}
+        <article class="service-tile" data-tilt>
+          <div class="service-tile__media">
+            {% if service.image_url %}
+              {% if "http" in service.image_url %}
+                <img src="{{ service.image_url }}" alt="{{ service.name }}" loading="lazy">
+              {% else %}
+                <img src="{% static service.image_url %}" alt="{{ service.name }}" loading="lazy">
+              {% endif %}
+            {% else %}
+              <img src="{% static 'insurance/images/news_1.jpg' %}" alt="{{ service.name }}" loading="lazy">
+            {% endif %}
+          </div>
+          <div class="service-tile__body">
+            {% if service.category %}<span class="pill">{{ service.category }}</span>{% endif %}
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+            <p class="service-tile__price">от {{ service.price }} BYN</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="catalog-empty">Услуги пока не добавлены.</p>
+  {% endif %}
+
+  <nav class="pager" id="services-pagination" aria-label="Постраничная навигация каталога"></nav>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'insurance/js/effects.js' %}" defer></script>
+<script src="{% static 'insurance/js/catalog-pagination.js' %}" defer></script>
+{% endblock %}

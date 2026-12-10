@@ -1,0 +1,51 @@
+{% extends "insurance/base.html" %}
+{% load static %}
+
+{% block title %}Графики Chart.js — ЛР3{% endblock %}
+
+{% block content %}
+<h1>График функции arcsin(x)</h1>
+<section class="lab-card">
+  <div class="chart-controls">
+    <label>N
+      <input type="number" id="chart-terms" value="10" step="1" min="1" max="60">
+    </label>
+    <div class="chart-controls__actions">
+      <button type="button" class="btn btn-primary" id="chart-build">Построить график</button>
+      <button type="button" class="btn" id="chart-animate">Анимировать построение</button>
+      <button type="button" class="btn" id="chart-save">Сохранить график в PNG</button>
+    </div>
+  </div>
+
+  <div class="chart-error" id="chart-error" hidden></div>
+
+  <div class="chart-shell">
+    <canvas id="arcsin-chart" role="img" aria-label="График arcsin: ряд Тейлора и Math.asin"></canvas>
+  </div>
+
+</section>
+
+<section class="lab-card">
+  <h2>Таблица значений</h2>
+  <div class="chart-table-wrap">
+    <table class="chart-table">
+      <caption class="hidden-title">Значения ряда и Math.asin</caption>
+      <thead>
+        <tr>
+          <th scope="col">x</th>
+          <th scope="col">F(x) ряд</th>
+          <th scope="col">n</th>
+          <th scope="col">Math F(x)</th>
+          <th scope="col">eps</th>
+        </tr>
+      </thead>
+      <tbody id="chart-table-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'insurance/js/chart-demo.js' %}" defer></script>
+{% endblock %}

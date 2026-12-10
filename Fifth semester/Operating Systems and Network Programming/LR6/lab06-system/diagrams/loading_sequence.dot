@@ -1,0 +1,28 @@
+// Graphviz source. Render: dot -Tsvg loading_sequence.dot -o rendered/loading_sequence.svg
+digraph loading {
+  rankdir=TB; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef3ff"]; edge [fontname="Arial", fontsize=10];
+  label="Неявная загрузка s113math.dll: что происходит до main() и при отсутствии DLL"; labelloc=t;
+
+  subgraph cluster_l { label="s113_launcher.exe"; style=dashed;
+    l1 [label="1. SearchPathW(\"s113math.dll\")"];
+    l2 [label="2. CreateProcessW(s113_client.exe)\nSetErrorMode: без диалогового окна"];
+    l3 [label="8. WaitForSingleObject,\nGetExitCodeProcess, разбор кода", fillcolor="#e3f6e3"];
+  }
+  subgraph cluster_os { label="Загрузчик Windows"; style=dashed;
+    o1 [label="3. разбор таблицы импорта клиента"];
+    o2 [label="4. поиск и загрузка s113math.dll\n(каталог exe, System32, PATH)"];
+    o3 [label="5. DllMain(DLL_PROCESS_ATTACH),\nзаполнение IAT адресами экспортов"];
+  }
+  subgraph cluster_c { label="s113_client.exe"; style=dashed;
+    c1 [label="6. wmain(): вызовы S113_* через IAT"];
+    c2 [label="7. выход, DLL выгружается системой", fillcolor="#e3f6e3"];
+  }
+  nf [label="DLL не найдена:\nпроцесс не стартует,\nкод 0xC0000135", fillcolor="#ffe3e3"];
+  ep [label="В DLL нет функции:\nкод 0xC0000139", fillcolor="#ffe3e3"];
+  msg [label="Сообщение: функция, код, текст,\nвыполнявшаяся операция", fillcolor="#fff7e0"];
+
+  l1 -> l2 -> o1 -> o2 -> o3 -> c1 -> c2 -> l3;
+  o2 -> nf [label="нет файла"]; o3 -> ep [label="нет экспорта", style=dashed];
+  nf -> l3 [style=dashed]; ep -> l3 [style=dashed]; l3 -> msg [style=dashed];
+  l1 -> msg [label="не найдена\n(без --force)", style=dashed];
+}

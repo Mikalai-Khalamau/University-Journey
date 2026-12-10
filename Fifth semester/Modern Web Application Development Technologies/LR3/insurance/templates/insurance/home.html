@@ -1,0 +1,213 @@
+{% extends "insurance/base.html" %}
+{% load static insurance_extras %}
+
+{% block title %}Главная страница — Страховая фирма{% endblock %}
+
+{% block content %}
+<section id="hero-slider-section" aria-label="Страховые случаи и услуги компании">
+  <h2 class="hidden-title">Страховые случаи и услуги компании</h2>
+  <!-- Слайдер строится классом Slider из static/insurance/js/slider.js -->
+  <div id="slider" class="slider" data-delay="{{ slider_delay }}"></div>
+
+  {% if user.is_staff %}
+    <form
+      id="slider-settings"
+      class="slider-admin"
+      data-url="{% url 'insurance:api-slider-settings' %}"
+      method="post"
+      action="{% url 'insurance:api-slider-settings' %}"
+    >
+      {% csrf_token %}
+      <strong>Админ-панель слайдера.</strong>
+      <label for="slider-delay">Интервал автопрокрутки, сек:</label>
+      <input type="number" id="slider-delay" name="delay" min="1" max="60" step="1" value="{{ slider_delay }}" required>
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <span id="slider-settings-status" class="status-text" role="status"></span>
+    </form>
+  {% endif %}
+
+  <script type="application/json" id="slider-slides">
+  [
+    {
+      "src": "{% static 'insurance/images/banner_1.jpg' %}",
+      "caption": "Автострахование: ОСАГО и КАСКО с выгодой до 15%",
+      "href": "{% url 'insurance:services' %}"
+    },
+    {
+      "src": "{% static 'insurance/images/banner_2.jpg' %}",
+      "caption": "Страхование жизни и здоровья для всей семьи",
+      "href": "{% url 'insurance:services' %}"
+    },
+    {
+      "src": "{% static 'insurance/images/banner_3.jpg' %}",
+      "caption": "Защита имущества: квартира, дом, дача",
+      "href": "{% url 'insurance:services' %}"
+    },
+    {
+      "src": "{% static 'insurance/images/news_4.jpg' %}",
+      "caption": "ДМС для сотрудников: забота о команде",
+      "href": "{% url 'insurance:services' %}"
+    },
+    {
+      "src": "{% static 'insurance/images/news_8.jpg' %}",
+      "caption": "Путешествия без тревог: полис ВЗР онлайн",
+      "href": "{% url 'insurance:services' %}"
+    }
+  ]
+  </script>
+</section>
+
+<section id="banner-section">
+  <figure>
+    <picture>
+      <source media="(max-width: 600px)" srcset="{% static 'insurance/images/banner_1.jpg' %}">
+      <source media="(max-width: 1024px)" srcset="{% static 'insurance/images/banner_2.jpg' %}">
+      <img class="banner-img" src="{% static 'insurance/images/banner_3.jpg' %}" alt="Баннер акции страхования">
+    </picture>
+    <figcaption>
+      <h2>Надежное страхование для каждого клиента! <mark>Скидка 15%</mark> по промокодам в этом месяце.</h2>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="hero-animation" aria-label="История страхования Гарант">
+  <h2>Как «Гарант» помогает</h2>
+  <div class="scene" role="img" aria-label="Дом, пожар, пепелище, плачущий человек, агент с чемоданом денег, новый дом и название компании">
+    <span class="house-old" aria-hidden="true">🏠</span>
+    <span class="fire" aria-hidden="true">🔥</span>
+    <span class="ashes" aria-hidden="true">🌫️</span>
+    <span class="man-cry" aria-hidden="true">😢</span>
+    <span class="man-agent" aria-hidden="true">🤵</span>
+    <span class="suitcase" aria-hidden="true">💼</span>
+    <span class="money" aria-hidden="true">💵</span>
+    <span class="man-happy" aria-hidden="true">😊</span>
+    <span class="house-new" aria-hidden="true">🏡</span>
+    <span class="company-title" aria-hidden="true">Гарант</span>
+  </div>
+</section>
+
+<section id="services-catalog">
+  <h2>Каталог видов страхования</h2>
+  {% if insurance_types %}
+    <div class="services-grid">
+      {% for it in insurance_types %}
+        <article class="service-card">
+          <h3>{{ it.name }}</h3>
+          <p>Тарифная ставка: <strong>{{ it.tariff_rate }}</strong></p>
+          <p>Комиссия агента: {{ it.agent_commission_percent }}%</p>
+          <p><a href="{% url 'insurance:insurancetype-detail' it.pk %}">Подробнее</a></p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Виды страхования пока не добавлены.</p>
+  {% endif %}
+</section>
+
+<section id="latest-news">
+  <h2>Последняя новость</h2>
+  {% if latest_news %}
+    <article class="latest-article">
+      <span class="news-badge">Свежее</span>
+      <h3>{{ latest_news.title }}</h3>
+      <p class="news-date"><time datetime="{{ latest_news.published_at|date:'Y-m-d' }}">{{ latest_news.published_at|date:"d/m/Y" }}</time></p>
+      <figure>
+        <img src="{% picture_src latest_news.image_url 'insurance/images/news_1.svg' %}" alt="{{ latest_news.title }}" width="300" height="150">
+        <figcaption>{{ latest_news.summary }}</figcaption>
+      </figure>
+      <p><a href="{% url 'insurance:news-list' %}">Все новости</a></p>
+    </article>
+  {% else %}
+    <p>Новостей пока нет.</p>
+  {% endif %}
+</section>
+
+<section id="partners-section">
+  <h2>Наши партнёры</h2>
+  {% if partners %}
+    <ul class="partners-list">
+      {% for partner in partners %}
+        <li class="partner-item">
+          <figure class="partner-orb">
+            <img class="partner-logo" src="{% picture_src partner.logo 'insurance/images/news_2.svg' %}" alt="{{ partner.name }}" width="100" height="50">
+            <figcaption>
+              <a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer">{{ partner.name }}</a>
+            </figcaption>
+          </figure>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Информация о партнёрах обновляется.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'insurance/js/slider.js' %}" defer></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var container = document.getElementById("slider");
+    var slidesNode = document.getElementById("slider-slides");
+    if (!container || !slidesNode || typeof Slider === "undefined") return;
+
+    var slides = JSON.parse(slidesNode.textContent);
+    var delay = parseInt(container.dataset.delay, 10) || 5;
+
+    window.insuranceSlider = new Slider({
+      container: "#slider",
+      images: slides,
+      loop: true,
+      navs: true,
+      pags: true,
+      auto: true,
+      stopMouseHover: true,
+      delay: delay
+    });
+
+    var form = document.getElementById("slider-settings");
+    var status = document.getElementById("slider-settings-status");
+    if (!form) return;
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var input = document.getElementById("slider-delay");
+      var value = parseInt(input.value, 10);
+      if (!value || value < 1 || value > 60) {
+        status.textContent = "Введите число от 1 до 60.";
+        status.className = "status-text is-error";
+        return;
+      }
+      var token = form.querySelector("[name=csrfmiddlewaretoken]").value;
+      status.textContent = "Сохранение…";
+      status.className = "status-text";
+
+      fetch(form.dataset.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": token
+        },
+        body: JSON.stringify({ delay: value })
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data.ok) {
+            throw new Error(result.data.error || "Не удалось сохранить настройку.");
+          }
+          if (window.insuranceSlider) window.insuranceSlider.setDelay(result.data.delay);
+          status.textContent = "Сохранено: " + result.data.delay + " сек. Применено к слайдеру.";
+          status.className = "status-text is-ok";
+        })
+        .catch(function (error) {
+          status.textContent = error.message;
+          status.className = "status-text is-error";
+        });
+    });
+  });
+</script>
+{% endblock %}

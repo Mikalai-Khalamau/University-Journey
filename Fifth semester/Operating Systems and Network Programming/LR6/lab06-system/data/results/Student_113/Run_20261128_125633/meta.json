@@ -1,0 +1,23 @@
+{
+  "project": "S113MathLab",
+  "library": "s113math.dll",
+  "student_id": 113,
+  "seed": 11961,
+  "run_id": "20261128_125633",
+  "started_at": "2026-11-28 12:56:33",
+  "sizes": [100, 1000, 10000],
+  "runs": 3,
+  "reps": 1000,
+  "reps_scalar": 1000000,
+  "dist_runs": 30,
+  "load_iters": 20,
+  "module_path": "C:\\5 semester BSUIR + T-Academy\\ОСиСП\\LR6\\lab06-system\\bin\\s113math.dll",
+  "module_base": "0x7FF807A60000",
+  "dll_version": "1.0",
+  "startup_ms_approx": 19.487300000000001,
+  "qpc_frequency_hz": 10000000,
+  "cpu_logical_count": 20,
+  "cpu_architecture": 9,
+  "physical_memory_mb": 16013,
+  "failed_checks": 0
+}

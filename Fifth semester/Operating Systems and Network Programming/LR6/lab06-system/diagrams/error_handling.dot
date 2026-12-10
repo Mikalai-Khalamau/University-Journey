@@ -1,0 +1,13 @@
+// Graphviz source. Render: dot -Tsvg error_handling.dot -o rendered/error_handling.svg
+digraph err {
+  rankdir=LR; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef3ff"]; edge [fontname="Arial", fontsize=10];
+  label="Сценарии обработки ошибок и реакция программы"; labelloc=t;
+  s1 [label="DLL отсутствует"];            r1 [label="Загрузчик: 0xC0000135, main() не вызывается.\nЛаунчер: SearchPathW + разбор кода завершения", fillcolor="#ffe3e3"];
+  s2 [label="В DLL нет функции"];          r2 [label="Загрузчик: 0xC0000139.\nТест: s113math_broken.dll под именем s113math.dll", fillcolor="#ffe3e3"];
+  s3 [label="Нет файла --input"];          r3 [label="CreateFileW: код 2, текст FormatMessageW,\nкод завершения 3", fillcolor="#ffe3e3"];
+  s4 [label="Некорректный параметр"];      r4 [label="ARG_ERROR с причиной, код завершения 2", fillcolor="#ffe3e3"];
+  s5 [label="Некорректные данные в файле"];r5 [label="ERROR op=parse input file element=N token=...,\nкод завершения 2", fillcolor="#ffe3e3"];
+  s6 [label="Папка результатов недоступна"];r6 [label="CreateDirectoryW / CreateFileW: код и текст,\nкод завершения 3", fillcolor="#ffe3e3"];
+  s7 [label="NULL, n = 0, NaN в вызове DLL"];r7 [label="S113_ERR_NULL_POINTER / EMPTY_ARRAY / NAN,\nS113_ErrorText, *result не меняется", fillcolor="#ffe3e3"];
+  s1->r1; s2->r2; s3->r3; s4->r4; s5->r5; s6->r6; s7->r7;
+}

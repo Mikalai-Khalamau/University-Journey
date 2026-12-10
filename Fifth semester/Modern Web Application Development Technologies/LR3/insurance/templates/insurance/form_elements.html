@@ -1,0 +1,107 @@
+{% extends "insurance/base.html" %}
+{% load static %}
+
+{% block title %}Формы, классы и API — ЛР3{% endblock %}
+
+{% block content %}
+<h1>JavaScript: формы, классы и API</h1>
+
+<section class="lab-card" id="task-4">
+  <h2>Генерация поля пароля</h2>
+  <label class="pw-master" for="pw-generator-toggle">
+    <input type="checkbox" id="pw-generator-toggle">
+    Поле пароля
+  </label>
+  <button type="button" class="btn" id="pw-add-btn">Добавить поле</button>
+
+  <div class="pw-list" id="pw-list"></div>
+</section>
+
+<section class="lab-card" id="task-7">
+  <h2>Дата рождения</h2>
+  <form class="birthday-form" id="birthday-form" novalidate>
+    <label for="birthday-date">
+      Дата рождения
+      <input type="date" id="birthday-date" name="birthday" required>
+    </label>
+    <button type="submit" class="btn btn-primary">Проверить возраст</button>
+  </form>
+
+  <div class="birthday-result" id="birthday-result" hidden aria-live="polite"></div>
+</section>
+
+<section class="lab-card" id="task-8">
+  <h2>Студенты</h2>
+  <div class="inheritance-controls">
+    <fieldset>
+      <legend>Тип наследования</legend>
+      <label><input type="radio" name="inheritance-variant" id="variant-proto" value="proto" checked> Прототипное наследование</label>
+      <label><input type="radio" name="inheritance-variant" id="variant-es6" value="es6"> ES6-классы (extends)</label>
+    </fieldset>
+  </div>
+
+  <form class="student-form" id="student-form" novalidate>
+    <label>Фамилия
+      <input type="text" name="lastName" value="Смирнов" required>
+    </label>
+    <label>Имя
+      <input type="text" name="firstName" value="Алексей" required>
+    </label>
+    <label>Отчество
+      <input type="text" name="patronymic" value="Олегович" required>
+    </label>
+    <label>Пол
+      <select name="gender">
+        <option value="М" selected>Мужской</option>
+        <option value="Ж">Женский</option>
+      </select>
+    </label>
+    <label>Возраст (16–35)
+      <input type="number" name="age" min="16" max="35" value="21" required>
+    </label>
+    <label>Курс (1–5)
+      <input type="number" name="course" min="1" max="5" value="3" required>
+    </label>
+    <div class="student-form__actions">
+      <button type="submit" class="btn btn-primary">Добавить студента</button>
+      <button type="button" class="btn" id="students-calculate">Рассчитать</button>
+      <span class="status-text is-error" id="student-form-error" role="alert"></span>
+    </div>
+  </form>
+
+  <div class="data-table-wrap" style="overflow-x:auto;">
+    <table class="data-table">
+      <caption class="hidden-title">Список студентов</caption>
+      <thead>
+        <tr>
+          <th scope="col">ФИО</th>
+          <th scope="col">Пол</th>
+          <th scope="col">Возраст</th>
+          <th scope="col">Курс</th>
+          <th scope="col">Сеттер возраста</th>
+        </tr>
+      </thead>
+      <tbody id="students-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="inheritance-result" id="inheritance-result" hidden aria-live="polite"></div>
+</section>
+
+<section class="lab-card" id="task-9">
+  <h2>Дополнительные API</h2>
+  <button type="button" class="btn btn-primary" id="geo-find">Найти ближайший офис</button>
+  <div class="api-output" id="geo-output" aria-live="polite"></div>
+  <button type="button" class="btn" id="speech-speak">Озвучить приветствие</button>
+  <div class="api-output" id="speech-output" aria-live="polite"></div>
+  <button type="button" class="btn" id="battery-read">Показать заряд батареи</button>
+  <div class="api-output" id="battery-output" aria-live="polite"></div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'insurance/js/dynamic-forms.js' %}" defer></script>
+<script src="{% static 'insurance/js/birthday.js' %}" defer></script>
+<script src="{% static 'insurance/js/inheritance.js' %}" defer></script>
+<script src="{% static 'insurance/js/api-demo.js' %}" defer></script>
+{% endblock %}
